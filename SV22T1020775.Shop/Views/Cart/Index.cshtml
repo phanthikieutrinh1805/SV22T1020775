@@ -1,0 +1,139 @@
+@model List<SV22T1020775.Shop.Models.CartItem>
+@{
+    ViewBag.Title = "Giỏ hàng của bạn";
+    decimal total = Model.Sum(m => m.TotalPrice);
+    int totalQuantity = Model.Sum(m => m.Quantity);
+    int productCount = Model.Count;
+}
+
+<main class="pt-24 min-h-screen bg-surface">
+    <div class="max-w-[1440px] mx-auto px-8 py-12">
+        <!-- Header -->
+        <div class="flex items-end justify-between mb-12 border-b border-outline-variant/10 pb-6">
+            <div>
+                <h1 class="text-4xl font-extrabold tracking-tighter text-primary font-headline mb-2">Giỏ hàng</h1>
+                <p class="text-outline">
+                    Bạn đang có <span class="text-primary font-bold">@totalQuantity</span> món trong giỏ
+                    <span class="text-sm">(@productCount loại sản phẩm)</span>
+                </p>
+            </div>
+            <a href="/Product" class="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-primary hover:text-secondary transition-colors border border-primary/20 hover:border-secondary/50 rounded-full px-6 py-3">
+                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                Tiếp tục mua sắm
+            </a>
+        </div>
+
+        @if (Model.Count > 0)
+        {
+            <div class="flex flex-col lg:flex-row gap-12">
+                <!-- Left: Cart Items -->
+                <div class="w-full lg:w-2/3 space-y-6">
+                    @foreach (var item in Model)
+                    {
+                        <div class="group flex flex-col md:flex-row items-center gap-6 bg-white p-6 rounded-3xl shadow-sm border border-transparent hover:border-outline-variant/20 hover:shadow-xl transition-all duration-300">
+                            <!-- Image -->
+                            <div class="w-24 h-24 flex-shrink-0 bg-surface-container-low rounded-2xl overflow-hidden">
+                                <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                                     src="@(string.IsNullOrEmpty(item.Photo) ? "/images/products/nophoto.png" : $"/images/products/{item.Photo}")" 
+                                     onerror="this.onerror=null;this.src='/images/products/no-image.png';"
+                                     alt="@item.ProductName" />
+                            </div>
+
+                            <!-- Info -->
+                            <div class="flex-1 text-center md:text-left">
+                                <h3 class="font-extrabold tracking-tight text-on-surface-variant group-hover:text-primary transition-colors line-clamp-2 mb-1">
+                                    <a href="/Product/Details/@item.ProductID">@item.ProductName</a>
+                                </h3>
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-outline">Đơn vị: @item.Unit</p>
+                            </div>
+
+                            <!-- Single Price -->
+                            <div class="w-full md:w-32 text-center md:text-right hidden md:block">
+                                <p class="font-bold text-secondary">@item.SalePrice.ToString("N0") <span class="text-[10px] align-top">đ</span></p>
+                            </div>
+
+                            <!-- Quantity Form -->
+                            <form action="/Cart/Update" method="post" class="flex items-center bg-surface-container-low rounded-full px-2 py-1 border border-outline-variant/5">
+                                <input type="hidden" name="id" value="@item.ProductID" />
+                                <button type="submit" name="quantity" min="0" value="@(item.Quantity - 1)" 
+                                        class="w-8 h-8 flex items-center justify-center text-outline hover:text-primary transition-colors"
+                                        onclick="@(item.Quantity == 1 ? $"return confirm(&quot;Bạn có chắc chắn muốn xóa \\&quot;{item.ProductName}\\&quot; khỏi giỏ hàng không?&quot;)" : "")">
+                                    <span class="material-symbols-outlined text-sm">remove</span>
+                                </button>
+                                <input type="text" readonly class="w-10 text-center bg-transparent border-none focus:ring-0 font-bold text-primary text-sm" value="@item.Quantity" />
+                                <button type="submit" name="quantity" value="@(item.Quantity + 1)" class="w-8 h-8 flex items-center justify-center text-outline hover:text-primary transition-colors">
+                                    <span class="material-symbols-outlined text-sm">add</span>
+                                </button>
+                            </form>
+
+                            <!-- Total Price -->
+                            <div class="w-full md:w-32 text-center md:text-right">
+                                <p class="font-black text-primary">@item.TotalPrice.ToString("N0") <span class="text-[10px] align-top">đ</span></p>
+                            </div>
+
+                            <!-- Remove Btn -->
+                            <a href="/Cart/Remove/@item.ProductID" 
+                               class="w-10 h-10 flex items-center justify-center text-outline hover:text-error hover:bg-error/10 rounded-full transition-colors" 
+                               title="Xóa món hàng này"
+                               onclick="return confirm(&quot;Bạn có chắc chắn muốn xóa \&quot;@item.ProductName\&quot; khỏi giỏ hàng không?&quot;)">
+                                <span class="material-symbols-outlined">delete</span>
+                            </a>
+                        </div>
+                    }
+
+                    <!-- Clear Cart -->
+                    <div class="flex justify-end pt-4">
+                        <a href="/Cart/Clear" class="flex items-center gap-2 text-sm font-bold text-outline hover:text-error transition-colors" onclick="return confirm('Bạn có chắc chắn muốn xóa toàn bộ giỏ hàng?')">
+                            <span class="material-symbols-outlined text-base">delete_sweep</span>
+                            Xóa sạch giỏ hàng
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right: Order Summary -->
+                <div class="w-full lg:w-1/3">
+                    <div class="bg-white rounded-3xl p-8 shadow-sm border border-outline-variant/10 sticky top-32">
+                        <h2 class="text-xl font-extrabold text-primary font-headline mb-6 pb-4 border-b border-outline-variant/10">Tổng kết đơn hàng</h2>
+                        
+                        <div class="space-y-4 mb-8 text-sm">
+                            <div class="flex justify-between text-outline">
+                                <span>Tạm tính (@totalQuantity món)</span>
+                                <span class="font-bold text-on-surface">@total.ToString("N0") đ</span>
+                            </div>
+                            <div class="flex justify-between text-outline">
+                                <span>Phí vận chuyển</span>
+                                <span class="font-bold text-[#006e1c]">Miễn phí</span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center mb-8 pt-6 border-t border-outline-variant/10">
+                            <span class="text-sm font-bold uppercase tracking-widest text-primary">TỔNG CỘNG</span>
+                            <span class="text-3xl font-black text-secondary tracking-tighter">@total.ToString("N0") <span class="text-sm font-bold align-top">đ</span></span>
+                        </div>
+
+                        <a href="/Order/CheckOut" class="w-full flex items-center justify-center gap-2 bg-primary text-white font-bold py-4 rounded-full hover:bg-primary-container transition-all shadow-xl shadow-primary/10 active:scale-95">
+                            TIẾN HÀNH THANH TOÁN
+                            <span class="material-symbols-outlined text-base">arrow_forward</span>
+                        </a>
+
+                        <p class="text-[10px] text-center text-outline mt-6 leading-relaxed">
+                            Bằng cách nhấn thanh toán, bạn đồng ý với các Điều khoản & Chính sách của chúng tôi.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Empty Cart State -->
+            <div class="flex flex-col items-center justify-center py-24 bg-white rounded-3xl shadow-sm border border-outline-variant/5">
+                <span class="material-symbols-outlined text-[100px] text-surface-container-highest mb-6">shopping_bag</span>
+                <h2 class="text-3xl font-extrabold text-primary font-headline mb-4 tracking-tight">Chiếc giỏ đang chờ bạn</h2>
+                <p class="text-outline mb-8 max-w-sm text-center leading-relaxed">Không gian sống hoàn mỹ bắt đầu từ những lựa chọn nhỏ nhất. Hãy quay lại cửa hàng để tuyển chọn thêm nội thất nhé!</p>
+                <a href="/Product" class="bg-primary text-white font-bold px-8 py-4 rounded-full hover:bg-primary-container transition-all shadow-xl shadow-primary/20 active:scale-95 uppercase tracking-[0.2em] text-xs">
+                    QUAY LẠI MUA SẮM
+                </a>
+            </div>
+        }
+    </div>
+</main>

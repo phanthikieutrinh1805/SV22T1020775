@@ -1,0 +1,147 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+    ViewData["Description"] = "Kiến tạo không gian của bạn. Khám phá bộ sưu tập nội thất cao cấp mang đậm tính nghệ thuật.";
+}
+
+<!-- Hero Section -->
+<main class="min-h-screen pt-24 flex flex-col">
+    <!-- Hero Banner -->
+    <section class="relative min-h-[85vh] flex items-end overflow-hidden bg-primary">
+        <div class="absolute inset-0 z-0 opacity-40">
+            <img alt="Modern minimalist architectural interior" class="w-full h-full object-cover"
+                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuDV0aB1wJyuFm7891bhljjBFB4Z1TLt3GJWP9gycbDqvh-CfLbPBnoUvhUwgvkjj9f1EqM7EzMNP2QpLcm07wYvsb-SFyOXqgjyPbnihux90Bp_hftVvO-ceJ3mGwRyzyeA6b2J-CePm8q_Zt0ZSY-2n-HeMV6JTYzwDJpvULiSy3QdCmFOCRowJt21WFt-h3kj70xuxTRCQW6URcMIEdQ1mDrskL3nw24zIivk6sWD7CdmjNe8zJRZz_znVpyx52Ln5OmqAHHbPXk" />
+            <div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/60 to-transparent"></div>
+        </div>
+        <div class="relative z-10 px-12 pb-20 max-w-4xl">
+            <span class="inline-block bg-secondary-fixed text-on-secondary-fixed text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-6">New Collection 2024</span>
+            <h1 class="font-headline text-6xl md:text-7xl font-extrabold text-on-primary tracking-tighter mb-6 leading-tight">
+                Kiến tạo<br />không gian<br />của bạn.
+            </h1>
+            <p class="font-body text-xl text-on-primary/80 max-w-xl leading-relaxed mb-10">
+                Tham gia cộng đồng những nhà giám tuyển kiến trúc và khám phá các bộ sưu tập nội thất cao cấp mang đậm tính nghệ thuật.
+            </p>
+            <div class="flex flex-wrap gap-4">
+                <a asp-controller="Product" asp-action="Index"
+                   class="inline-flex items-center gap-2 py-4 px-8 primary-gradient text-on-primary font-bold rounded-xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all duration-300">
+                    <span class="material-symbols-outlined">storefront</span>
+                    Khám phá Shop
+                </a>
+                <a href="#featured"
+                   class="inline-flex items-center gap-2 py-4 px-8 bg-white/10 border border-white/30 text-on-primary font-bold rounded-xl hover:bg-white/20 transition-all duration-300">
+                    <span class="material-symbols-outlined">collections</span>
+                    Bộ sưu tập
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <section class="bg-surface-container-lowest py-8 border-b border-outline-variant/10">
+        <div class="max-w-7xl mx-auto px-8 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div>
+                <div class="font-headline text-3xl font-extrabold text-primary">2,400+</div>
+                <div class="font-body text-sm text-on-surface-variant mt-1">Sản phẩm tuyển chọn</div>
+            </div>
+            <div>
+                <div class="font-headline text-3xl font-extrabold text-primary">48</div>
+                <div class="font-body text-sm text-on-surface-variant mt-1">Nhà thiết kế hàng đầu</div>
+            </div>
+            <div>
+                <div class="font-headline text-3xl font-extrabold text-primary">12K+</div>
+                <div class="font-body text-sm text-on-surface-variant mt-1">Khách hàng hài lòng</div>
+            </div>
+            <div>
+                <div class="font-headline text-3xl font-extrabold text-primary">4.9★</div>
+                <div class="font-body text-sm text-on-surface-variant mt-1">Đánh giá trung bình</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Categories -->
+    <section id="featured" class="py-24 px-8 max-w-7xl mx-auto w-full">
+        <div class="flex justify-between items-baseline mb-16">
+            <div>
+                <h2 class="font-headline text-4xl font-extrabold text-primary tracking-tight">Bộ sưu tập nổi bật</h2>
+                <p class="font-body text-on-surface-variant mt-2">Được tuyển chọn bởi các kiến trúc sư hàng đầu</p>
+            </div>
+            <a asp-controller="Product" asp-action="Index" class="font-body text-sm font-semibold text-secondary hover:underline flex items-center gap-1">
+                Xem tất cả <span class="material-symbols-outlined text-base">arrow_forward</span>
+            </a>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+
+            <!-- Card 1 -->
+            <div class="group">
+                <div class="relative aspect-[4/5] overflow-hidden bg-surface-container-low rounded-xl mb-6">
+                    <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdt6XVmGQ0Sd0HEPoAU3JIlSNnND5HoCtNxmZbOFtc7q--RVr6_UdY5RZiTyrCI8sLrmKiz5y3hmHz-wG-hC9ovMOB-ZMwmYn9jmWvtiIlVh4Nhd1W1y8KFBeIzosDgwJhpm6So_Bl_JnimEqrIQgK_sl-hENYvDnT_A9VFXNtIpQYNpQuBIzaF1s_mrdYEhEpBDDS9_fYdoaORzobaLYwXaoGDqAluJeeWNn8I2_1VoHfPAfZy-t8Qu2FQYJBzu8BWYnO7Gprnjs"
+                         alt="Sculptural Lounge Chair" />
+                    <button class="absolute bottom-6 right-6 w-12 h-12 bg-secondary text-on-secondary rounded-full flex items-center justify-center opacity-0 translate-y-4 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 shadow-lg">
+                        <span class="material-symbols-outlined">add_shopping_cart</span>
+                    </button>
+                    <div class="absolute top-4 left-4">
+                        <span class="bg-secondary-fixed text-on-secondary-fixed text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">New Arrival</span>
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-xl font-bold tracking-tight text-on-surface leading-tight">Sculptural Lounge Chair</h3>
+                    <p class="text-sm text-outline font-body">Form &amp; Refine</p>
+                    <p class="text-lg font-headline font-bold text-primary mt-2">$1,250.00</p>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="group">
+                <div class="relative aspect-[4/5] overflow-hidden bg-surface-container-low rounded-xl mb-6">
+                    <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuSwXFDok2GTzy_4PeqwZsKx8gkLZhjTYt23yHH6Ph-M3ejULPFuMvyOPsGTXnIAwt6ytWZKOvIsWobm1l6a0YJIp7MeQUbu8jWIHIuHYneBoB2rKkSJhUktwvseGqbC-wNjW2qkTlo8zQ2IRFwBjNnL6Gri8jSgFxBX_wFt_Mh8YasPM8NBQqo3CgsdiW93JhQr2TmnBjtli8WfnNdlFi7eQuzk_MNZqicSTitwe6yZUAKrv8GuOnWJAc-Pkp5qCa04zx0Gw0gzQ"
+                         alt="Raw Concrete Pendant" />
+                    <button class="absolute bottom-6 right-6 w-12 h-12 bg-secondary text-on-secondary rounded-full flex items-center justify-center opacity-0 translate-y-4 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 shadow-lg">
+                        <span class="material-symbols-outlined">add_shopping_cart</span>
+                    </button>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-xl font-bold tracking-tight text-on-surface leading-tight">Raw Concrete Pendant</h3>
+                    <p class="text-sm text-outline font-body">Menu Space</p>
+                    <p class="text-lg font-headline font-bold text-primary mt-2">$485.00</p>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="group">
+                <div class="relative aspect-[4/5] overflow-hidden bg-surface-container-low rounded-xl mb-6">
+                    <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuC27j1zXOoOTYYthxlUrcwqlUOndx7mfoKCVv5l6eyfHoEbWVODZwga4DhwoMNOpDfmmyNE9MkzkwkEMbZchxi4CccdXcHXN7Tmvy7i9Y66lMusQi6NT9XnJPjP-PEX7PM9zXjhTkFnMQLc5Mh7p65WBs-tNKfQO6oRaCBkIbKbCnH4459NhslWfecW-LluEdNPt57SkgtGib-Qg9gyp5JU6p8mRJSgu8emTzm4RMAk7vOUQ3cf4lV6qE8A7webgTFIZOsAzpWjZJc"
+                         alt="Modular Column System" />
+                    <button class="absolute bottom-6 right-6 w-12 h-12 bg-secondary text-on-secondary rounded-full flex items-center justify-center opacity-0 translate-y-4 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 shadow-lg">
+                        <span class="material-symbols-outlined">add_shopping_cart</span>
+                    </button>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-xl font-bold tracking-tight text-on-surface leading-tight">Modular Column System</h3>
+                    <p class="text-sm text-outline font-body">Audo Copenhagen</p>
+                    <p class="text-lg font-headline font-bold text-primary mt-2">$2,100.00</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Branding Banner -->
+    <section class="py-24 bg-primary">
+        <div class="max-w-4xl mx-auto px-8 text-center">
+            <h2 class="font-headline text-5xl font-extrabold text-on-primary tracking-tighter mb-6">
+                Từ tầm nhìn đến<br />kiệt tác kiến trúc.
+            </h2>
+            <p class="font-body text-xl text-on-primary/80 leading-relaxed mb-10 max-w-2xl mx-auto">
+                Chúng tôi cộng tác với những nhà thiết kế tiên phong để mang lại những tác phẩm nội thất có chiều sâu và ý nghĩa.
+            </p>
+            <a asp-controller="Account" asp-action="Register"
+               class="inline-flex items-center gap-2 py-4 px-10 bg-secondary-fixed text-on-secondary-fixed font-bold rounded-xl hover:scale-[1.02] active:scale-95 transition-all duration-300 shadow-lg">
+                <span class="material-symbols-outlined">person_add</span>
+                Tạo tài khoản miễn phí
+            </a>
+        </div>
+    </section>
+</main>

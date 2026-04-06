@@ -1,0 +1,224 @@
+@model SV22T1020775.Models.Partner.Customer
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+    ViewData["Description"] = "Quản lý thông tin tài khoản và thiết lập bảo mật của bạn.";
+    var displayName = string.IsNullOrWhiteSpace(Model?.CustomerName)
+        ? User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value
+        : Model.CustomerName;
+}
+
+<main class="pt-32 pb-20 px-4 md:px-8 max-w-7xl mx-auto">
+    <header class="mb-12">
+        <h1 class="text-4xl md:text-5xl font-headline font-extrabold text-primary tracking-tight mb-2">Hồ sơ cá nhân</h1>
+        <p class="text-on-surface-variant font-body leading-relaxed">Chào mừng bạn quay lại, <strong class="js-current-display-name">@displayName</strong>!</p>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="mb-8 p-4 bg-primary text-white rounded-xl shadow-lg font-medium flex items-center gap-3">
+            <span class="material-symbols-outlined">check_circle</span>
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="mb-8 p-4 bg-error text-white rounded-xl shadow-lg font-medium flex items-center gap-3">
+            <span class="material-symbols-outlined">error</span>
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="mb-8 p-4 bg-error-container text-on-error-container rounded-xl text-sm font-medium shadow-sm">
+            <div asp-validation-summary="All"></div>
+            @if (ViewData.ModelState.ContainsKey("Error"))
+            {
+                <p>@ViewData.ModelState["Error"]?.Errors.FirstOrDefault()?.ErrorMessage</p>
+            }
+        </div>
+    }
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+        <!-- Sidebar Navigation -->
+        <aside class="lg:col-span-3">
+            <div class="bg-surface-container-low p-2 rounded-xl sticky top-24">
+                <nav class="space-y-1">
+                    <a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-surface-container-lowest text-primary font-semibold shadow-sm transition-all" href="#personal">
+                        <span class="material-symbols-outlined text-lg">account_circle</span>
+                        <span class="font-body text-sm">Thông tin cá nhân</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all group" href="#security">
+                        <span class="material-symbols-outlined text-lg group-hover:text-primary">lock</span>
+                        <span class="font-body text-sm">Mật khẩu</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all group" href="/Order/Index">
+                        <span class="material-symbols-outlined text-lg group-hover:text-primary">local_shipping</span>
+                        <span class="font-body text-sm">Lịch sử đơn hàng</span>
+                    </a>
+                    <a asp-controller="Account" asp-action="Logout"
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg text-error hover:bg-error-container/30 transition-all group mt-8">
+                        <span class="material-symbols-outlined text-lg">logout</span>
+                        <span class="font-body text-sm">Đăng xuất</span>
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Form Canvas -->
+        <div class="lg:col-span-9 space-y-8">
+
+            <!-- Profile Section -->
+            <section id="personal" class="bg-surface-container-lowest rounded-xl p-8 md:p-10 shadow-[0_12px_32px_rgba(25,28,30,0.06)]">
+                <form asp-controller="Account" asp-action="UpdateProfile" method="post" class="flex flex-col md:flex-row items-start gap-10">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="CustomerID" value="@Model?.CustomerID" />
+                    <!-- Avatar -->
+                    <div class="relative group">
+                        <div class="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden bg-surface-container-high flex items-center justify-center text-4xl font-headline text-on-surface-variant select-none">
+                            @(Model?.CustomerName?.FirstOrDefault().ToString().ToUpper() ?? "?")
+                        </div>
+                        <button type="button" class="absolute bottom-1 right-1 bg-primary text-white p-2.5 rounded-full shadow-lg hover:scale-110 active:scale-95 transition-all">
+                            <span class="material-symbols-outlined text-xl">photo_camera</span>
+                        </button>
+                    </div>
+
+                    <!-- Form Fields -->
+                    <div class="flex-1 w-full space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="font-label text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Họ và tên</label>
+                                <input name="CustomerName" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 focus:ring-0 focus:border-b-2 focus:border-primary transition-all font-body"
+                                       type="text" value="@Model?.CustomerName" required />
+                            </div>
+                            <div class="space-y-2">
+                                <label class="font-label text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Tên giao dịch</label>
+                                <input name="ContactName" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 focus:ring-0 focus:border-b-2 focus:border-primary transition-all font-body"
+                                       type="text" value="@Model?.ContactName" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                           <div class="space-y-2">
+                                <label class="font-label text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Email liên hệ</label>
+                                <input name="Email" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 focus:ring-0 focus:border-b-2 focus:border-primary transition-all font-body"
+                                       type="email" value="@Model?.Email" required />
+                            </div>
+                            <div class="space-y-2">
+                                <label class="font-label text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Số điện thoại</label>
+                                <input name="Phone" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 focus:ring-0 focus:border-b-2 focus:border-primary transition-all font-body"
+                                       type="tel" value="@Model?.Phone" />
+                            </div>
+                        </div>
+                         <div class="space-y-2">
+                            <label class="font-label text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Địa chỉ chi tiết</label>
+                            <textarea name="Address" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 focus:ring-0 focus:border-b-2 focus:border-primary transition-all font-body resize-none" rows="2">@Model?.Address</textarea>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="font-label text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Tỉnh / Thành phố</label>
+                            <div class="relative">
+                                <select name="Province" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 focus:ring-0 focus:border-b-2 focus:border-primary transition-all font-body">
+                                    <option value="">-- Chọn danh mục Tỉnh Thành --</option>
+                                    @foreach (var province in await SV22T1020775.BusinessLayers.DictionaryDataService.ListProvincesAsync())
+                                    {
+                                        if (Model?.Province == province.ProvinceName)
+                                        {
+                                            <option value="@province.ProvinceName" selected>@province.ProvinceName</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@province.ProvinceName">@province.ProvinceName</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                       
+                        <div class="pt-4 flex justify-end">
+                            <button type="submit" class="primary-gradient text-white px-8 py-3 rounded-xl font-headline font-bold hover:scale-[1.02] active:scale-95 transition-all shadow-md">
+                                Lưu thay đổi
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Password Section -->
+            <section id="security" class="bg-surface-container-low rounded-xl p-8 border border-outline-variant/10">
+                <form asp-controller="Account" asp-action="ChangePassword" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="flex items-center justify-between mb-8">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+                                <span class="material-symbols-outlined">security</span>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-headline font-bold text-primary">Bảo mật Mật khẩu</h2>
+                                <p class="text-sm text-on-surface-variant font-body">Cập nhật mật khẩu thường xuyên để bảo vệ tài khoản của bạn.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="space-y-2">
+                            <label class="font-label text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Mật khẩu hiện tại</label>
+                            <input name="oldPassword" class="w-full bg-surface-container-lowest border-none rounded-lg px-4 py-3 focus:ring-0 focus:border-b-2 focus:border-primary transition-all"
+                                   placeholder="••••••••" type="password" required />
+                        </div>
+                        <div class="space-y-2">
+                            <label class="font-label text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Mật khẩu mới</label>
+                            <input name="newPassword" class="w-full bg-surface-container-lowest border-none rounded-lg px-4 py-3 focus:ring-0 focus:border-b-2 focus:border-primary transition-all"
+                                   placeholder="••••••••" type="password" required />
+                        </div>
+                        <div class="space-y-2">
+                            <label class="font-label text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Xác nhận mật khẩu</label>
+                            <input name="confirmPassword" class="w-full bg-surface-container-lowest border-none rounded-lg px-4 py-3 focus:ring-0 focus:border-b-2 focus:border-primary transition-all"
+                                   placeholder="••••••••" type="password" required />
+                        </div>
+                    </div>
+                    <div class="mt-8 flex justify-end">
+                        <button type="submit" class="bg-white text-primary border border-primary/20 px-8 py-3 rounded-xl font-headline font-bold hover:bg-primary/5 active:scale-95 transition-all">
+                            Cập nhật bảo mật
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const profileForm = document.querySelector('form[action="/Account/UpdateProfile"]');
+        const publishProfileName = (displayName) => {
+            if (!displayName) return;
+
+            const payload = {
+                displayName,
+                updatedAt: new Date().toISOString()
+            };
+
+            localStorage.setItem('customer_profile_sync', JSON.stringify(payload));
+            if (window.customerProfileChannel) {
+                window.customerProfileChannel.postMessage(payload);
+            }
+        };
+
+        if (profileForm) {
+            profileForm.addEventListener('submit', function () {
+                const customerNameInput = profileForm.querySelector('input[name="CustomerName"]');
+                const nextName = customerNameInput ? customerNameInput.value.trim() : '';
+                publishProfileName(nextName);
+            });
+        }
+
+        @if (TempData["SuccessMessage"] != null && !string.IsNullOrWhiteSpace(Model?.CustomerName))
+        {
+            <text>
+            publishProfileName(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CustomerName)));
+            </text>
+        }
+    });
+</script>
+}

@@ -1,0 +1,46 @@
+﻿@model SV22T1020775.Models.Sales.OrderViewInfo
+@{
+    Layout = null;
+}
+<div class="modal-header text-bg-danger">
+    <strong class="modal-title">
+        Xóa đơn hàng
+    </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+    <div class="mb-2"><strong>Mã đơn hàng:</strong> #@Model.OrderID</div>
+    <div class="mb-2"><strong>Khách hàng:</strong> @Model.CustomerName</div>
+    <div class="mb-2"><strong>Tổng tiền:</strong> @Model.TotalValue.ToString("N0")</div>
+    @if (ViewBag.CanDelete == true)
+    {
+        <div class="alert alert-danger d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            Bạn có chắc chắn muốn xóa đơn hàng này không?
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            Chỉ đơn hàng đã bị từ chối hoặc đã bị hủy mới được xóa.
+        </div>
+    }
+</div>
+
+<div class="modal-footer">
+    @if (ViewBag.CanDelete == true)
+    {
+        <form method="post" action="~/Order/Delete/@ViewBag.OrderId">
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Xóa đơn hàng
+            </button>
+        </form>
+    }
+    <button type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal">
+        Đóng
+    </button>
+</div>

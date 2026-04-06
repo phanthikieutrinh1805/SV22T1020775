@@ -1,0 +1,164 @@
+@model SV22T1020775.Models.Catalog.Product
+@{
+    ViewData["Title"] = Model.ProductName;
+    var attributes = ViewBag.Attributes as List<SV22T1020775.Models.Catalog.ProductAttribute> ?? new List<SV22T1020775.Models.Catalog.ProductAttribute>();
+    var photos = ViewBag.Photos as List<SV22T1020775.Models.Catalog.ProductPhoto> ?? new List<SV22T1020775.Models.Catalog.ProductPhoto>();
+}
+
+<main class="pt-24 min-h-screen bg-surface">
+    <div class="max-w-[1440px] mx-auto px-8 py-12">
+        
+        <!-- Breadcrumb -->
+        <nav class="flex mb-12 text-sm font-medium tracking-tight" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-2">
+                <li><a href="/" class="text-outline hover:text-primary transition-colors">Trang chủ</a></li>
+                <li class="text-outline-variant">/</li>
+                <li><a href="/Product" class="text-outline hover:text-primary transition-colors">Bộ sưu tập</a></li>
+                <li class="text-outline-variant">/</li>
+                <li class="text-primary font-bold">@Model.ProductName</li>
+            </ol>
+        </nav>
+
+        <div class="flex flex-col lg:flex-row gap-16 lg:gap-24">
+            <!-- Left: Gallery -->
+            <div class="w-full lg:w-1/2 flex-shrink-0 space-y-6">
+                <div class="relative w-full aspect-square max-h-[700px] overflow-hidden bg-surface-container-low rounded-3xl shadow-sm border border-outline-variant/10">
+                    <img id="mainProductPhoto" 
+                         class="w-full h-full object-cover transition-all duration-700"
+                         src="@(string.IsNullOrEmpty(Model.Photo) ? "/images/products/no-image.png" : $"/images/products/{Model.Photo}")" 
+                         onerror="this.onerror=null;this.src='/images/products/no-image.png';"
+                         alt="@Model.ProductName" />
+                    
+                    <div class="absolute top-8 left-8">
+                        <span class="bg-primary text-white text-[10px] font-bold uppercase tracking-[0.2em] px-4 py-2 rounded-full shadow-lg shadow-primary/20">
+                            Tuyển chọn
+                        </span>
+                    </div>
+                </div>
+
+                @if (photos.Any())
+                {
+                    <div class="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+                        <button onclick="updateImage('@(string.IsNullOrEmpty(Model.Photo) ? "/images/products/no-image.png" : $"/images/products/{Model.Photo}")', this)" 
+                                class="flex-shrink-0 w-24 h-24 rounded-2xl overflow-hidden border-2 border-primary ring-offset-2 transition-all duration-300">
+                            <img src="@(string.IsNullOrEmpty(Model.Photo) ? "/images/products/no-image.png" : $"/images/products/{Model.Photo}")" onerror="this.onerror=null;this.src='/images/products/no-image.png';" class="w-full h-full object-cover" />
+                        </button>
+                        @foreach (var photo in photos)
+                        {
+                            <button onclick="updateImage('@(string.IsNullOrEmpty(photo.Photo) ? "/images/products/no-image.png" : $"/images/products/{photo.Photo}")', this)" 
+                                    class="flex-shrink-0 w-24 h-24 rounded-2xl overflow-hidden border-2 border-transparent hover:border-outline-variant transition-all duration-300">
+                                <img src="@(string.IsNullOrEmpty(photo.Photo) ? "/images/products/no-image.png" : $"/images/products/{photo.Photo}")" onerror="this.onerror=null;this.src='/images/products/no-image.png';" class="w-full h-full object-cover" />
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Right: Details -->
+            <div class="w-full lg:w-1/2 flex flex-col pt-4">
+                <div class="space-y-2 mb-8">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.3em] text-secondary">@Model.Unit @(string.IsNullOrEmpty(Model.SupplierName) ? "" : $"• {Model.SupplierName}")</p>
+                    <h1 class="text-5xl font-extrabold tracking-tighter text-primary font-headline leading-[1.1]">@Model.ProductName</h1>
+                </div>
+
+                <div class="mb-12">
+                    <p class="text-3xl font-headline font-extrabold text-on-surface">@Model.Price.ToString("N0") <span class="text-sm font-bold align-top mt-2 inline-block">đ</span></p>
+                </div>
+
+                <div class="mb-12">
+                    <h3 class="text-sm font-bold uppercase tracking-widest text-outline mb-4">Mô tả sản phẩm</h3>
+                    <div class="prose prose-slate max-w-none text-outline leading-relaxed font-body">
+                        @if (string.IsNullOrEmpty(Model.ProductDescription))
+                        {
+                            <p class="italic">Sản phẩm này hiện đang được cập nhật thông tin mô tả chi tiết từ nhà cung cấp.</p>
+                        }
+                        else
+                        {
+                            <p>@Model.ProductDescription</p>
+                        }
+                    </div>
+                </div>
+
+                @if (attributes.Any())
+                {
+                    <div class="grid grid-cols-2 gap-x-8 gap-y-6 mb-12 py-8 border-y border-outline-variant/10">
+                        @foreach (var attr in attributes.OrderBy(a => a.DisplayOrder))
+                        {
+                            <div class="space-y-1">
+                                <dt class="text-[10px] font-bold uppercase tracking-widest text-outline-variant">@attr.AttributeName</dt>
+                                <dd class="text-sm font-bold text-primary">@attr.AttributeValue</dd>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <form action="/Cart/Add" method="post" class="mt-auto space-y-6">
+                    <input type="hidden" name="id" value="@Model.ProductID" />
+                    
+                    <div class="flex items-center gap-6">
+                        <div class="flex items-center bg-surface-container-low rounded-full px-4 py-2 border border-outline-variant/5">
+                            <button type="button" onclick="changeQty(-1)" class="w-8 h-8 flex items-center justify-center text-outline hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined text-sm">remove</span>
+                            </button>
+                            <input type="number" id="quantity" name="quantity" 
+                                   class="w-12 text-center bg-transparent border-none focus:ring-0 font-bold text-primary" 
+                                   value="1" min="1" readonly />
+                            <button type="button" onclick="changeQty(1)" class="w-8 h-8 flex items-center justify-center text-outline hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined text-sm">add</span>
+                            </button>
+                        </div>
+                        
+                        <button type="submit" class="flex-1 bg-primary text-white font-bold py-4 rounded-full hover:bg-primary-container transition-all shadow-xl shadow-primary/10 flex items-center justify-center gap-3 active:scale-95">
+                            <span class="material-symbols-outlined text-lg">shopping_cart</span>
+                            THÊM VÀO GIỎ HÀNG
+                        </button>
+                    </div>
+                </form>
+
+                <div class="mt-12 flex items-center gap-8 text-[10px] font-bold uppercase tracking-widest text-outline-variant">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">verified</span>
+                        Bảo hành chính hãng
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">local_shipping</span>
+                        Giao hàng toàn quốc
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Info -->
+        <div class="mt-32 space-y-12">
+            <div class="flex border-b border-outline-variant/10 gap-12">
+                <button class="pb-6 border-b-2 border-primary text-primary font-bold tracking-tight">Chi tiết kỹ thuật</button>
+                <button class="pb-6 border-b-2 border-transparent text-outline hover:text-primary transition-all font-bold tracking-tight">Vận chuyển & Trả hàng</button>
+            </div>
+            <div class="max-w-3xl prose prose-slate text-outline leading-relaxed">
+                <p>Mọi sản phẩm trong bộ sưu tập HUEHUE SHOP đều được kiểm duyệt kỹ lưỡng để đảm bảo tiêu chuẩn chất lượng và tính thẩm mỹ cao nhất. Chúng tôi cam kết mang đến những giá trị vượt thời gian cho không gian sống của bạn.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        function updateImage(src, el) {
+            document.getElementById('mainProductPhoto').src = src;
+            // Reset borders
+            el.parentElement.querySelectorAll('button').forEach(btn => {
+                btn.classList.remove('border-primary');
+                btn.classList.add('border-transparent');
+            });
+            el.classList.add('border-primary');
+            el.classList.remove('border-transparent');
+        }
+
+        function changeQty(amt) {
+            const input = document.getElementById('quantity');
+            let val = parseInt(input.value) + amt;
+            if (val < 1) val = 1;
+            input.value = val;
+        }
+    </script>
+}

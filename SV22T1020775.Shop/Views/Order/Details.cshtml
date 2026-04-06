@@ -1,0 +1,202 @@
+@model SV22T1020775.Models.Sales.OrderViewInfo
+@{
+    ViewBag.Title = "Chi tiết đơn hàng #" + Model.OrderID;
+    var details = ViewBag.OrderDetails as List<SV22T1020775.Models.Sales.OrderDetailViewInfo>;
+    decimal total = Model.TotalValue;
+}
+
+<main class="pt-24 pb-20 min-h-screen bg-surface">
+    <div class="max-w-[1440px] mx-auto px-4 md:px-8 py-12">
+        <!-- Header -->
+        <div class="mb-8 border-b border-outline-variant/10 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+                <a href="/Order" class="w-12 h-12 flex items-center justify-center rounded-full border border-primary/20 text-primary hover:bg-primary/5 transition-colors flex-shrink-0">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </a>
+                <div>
+                    <h1 class="text-3xl lg:text-4xl font-extrabold tracking-tighter text-primary font-headline mb-1">Chi tiết đơn hàng</h1>
+                    <p class="text-outline text-sm md:text-base">Mã tham chiếu: <span class="font-bold text-on-surface">#@Model.OrderID</span></p>
+                </div>
+            </div>
+            <a href="/Product" class="hidden md:flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-widest text-primary hover:text-secondary transition-colors border border-primary/20 hover:border-secondary/50 rounded-full px-8 py-3 w-full md:w-auto">
+                <span class="material-symbols-outlined text-sm">shopping_bag</span>
+                Tiếp tục Mua sắm
+            </a>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="mb-8 p-4 bg-primary text-white rounded-xl shadow-lg font-medium flex items-center gap-3">
+                <span class="material-symbols-outlined">check_circle</span>
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="mb-8 p-4 bg-error text-white rounded-xl shadow-lg font-medium flex items-center gap-3">
+                <span class="material-symbols-outlined">error</span>
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <div class="flex flex-col lg:flex-row gap-8 lg:gap-12">
+            <!-- Left: Order Status Sidebar -->
+            <div class="w-full lg:w-1/3">
+                <div class="bg-surface-container-lowest rounded-3xl p-6 md:p-8 shadow-[0_12px_32px_rgba(25,28,30,0.06)] border border-outline-variant/10 sticky top-32">
+                    <h2 class="text-xl font-headline font-extrabold text-primary mb-10 pb-4 border-b border-outline-variant/10 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-secondary">vital_signs</span>
+                        Lịch trình đơn hàng
+                    </h2>
+                    
+                    <!-- Vertical Stepper -->
+                    <!-- Dòng kẻ xương sống (Timeline spine) -->
+                    <div class="relative pl-6 space-y-10 before:absolute before:inset-y-[10px] before:left-[11px] before:w-[2px] before:bg-surface-container-high mb-10">
+                        
+                        <!-- Step 1: Init/New -->
+                        <div class="relative">
+                            <div class="absolute -left-[32px] w-7 h-7 rounded-full bg-primary border-4 border-white flex items-center justify-center -translate-y-1 z-10">
+                                <span class="material-symbols-outlined text-white text-[14px] font-bold">check</span>
+                            </div>
+                            <h6 class="font-bold text-on-surface text-lg leading-none pt-0.5">Đã đặt hàng</h6>
+                            <p class="text-[11px] text-outline mt-1 font-medium tracking-wider uppercase">@Model.OrderTime.ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                        
+                        <!-- Step 2: Accept -->
+                        @if (Model.AcceptTime != null)
+                        {
+                            <div class="relative">
+                                <div class="absolute -left-[32px] w-7 h-7 rounded-full bg-[#006e1c] border-4 border-white flex items-center justify-center -translate-y-1 z-10">
+                                    <span class="material-symbols-outlined text-white text-[14px] font-bold">done_all</span>
+                                </div>
+                                <h6 class="font-bold text-on-surface text-lg leading-none pt-0.5">Cửa hàng duyệt đơn</h6>
+                                <p class="text-[11px] text-outline mt-1 font-medium tracking-wider uppercase">@Model.AcceptTime.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                            </div>
+                        }
+                        
+                        <!-- Step 3: Shipping -->
+                        @if (Model.ShippedTime != null)
+                        {
+                            <div class="relative">
+                                <div class="absolute -left-[32px] w-7 h-7 rounded-full bg-[#9f4200] border-4 border-white flex items-center justify-center -translate-y-1 z-10">
+                                    <span class="material-symbols-outlined text-white text-[14px] font-bold">local_shipping</span>
+                                </div>
+                                <h6 class="font-bold text-on-surface text-lg leading-none pt-0.5">Đang giao hàng tới bạn</h6>
+                                <p class="text-[11px] text-outline mt-1 font-medium tracking-wider uppercase">@Model.ShippedTime.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                            </div>
+                        }
+
+                        <!-- Step 4: Completed/Cancelled -->
+                        @if (Model.FinishedTime != null)
+                        {
+                            <div class="relative">
+                                <div class="absolute -left-[32px] w-7 h-7 rounded-full @(Model.Status == SV22T1020775.Models.Sales.OrderStatusEnum.Completed ? "bg-[#006e1c]" : "bg-error") border-4 border-white flex items-center justify-center -translate-y-1 z-10">
+                                    <span class="material-symbols-outlined text-white text-[14px] font-bold">@(Model.Status == SV22T1020775.Models.Sales.OrderStatusEnum.Completed ? "flag" : "close")</span>
+                                </div>
+                                <h6 class="font-extrabold text-lg leading-none pt-0.5 @(Model.Status == SV22T1020775.Models.Sales.OrderStatusEnum.Completed ? "text-[#006e1c]" : "text-error")">
+                                    @(Model.Status == SV22T1020775.Models.Sales.OrderStatusEnum.Completed ? "Giao hàng hoàn tất" : "Đã hủy / Từ chối")
+                                </h6>
+                                <p class="text-[11px] text-outline mt-1 font-medium tracking-wider uppercase">@Model.FinishedTime.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Delivery Info -->
+                    <div class="bg-surface-container-low p-6 rounded-2xl border border-outline-variant/10 mt-6">
+                        <h6 class="font-bold text-primary mb-4 text-xs uppercase tracking-widest border-b border-outline-variant/10 pb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">person</span>
+                            Chi tiết người nhận
+                        </h6>
+                        <p class="font-extrabold text-on-surface mb-2 text-lg">@Model.CustomerName</p>
+                        <p class="text-outline text-sm flex items-start gap-3 mt-3 leading-relaxed">
+                            <span class="material-symbols-outlined text-lg mt-0.5 text-secondary border border-secondary/20 rounded-full p-1 bg-white">location_on</span>
+                            <span class="flex-1 pt-1">@(string.IsNullOrEmpty(Model.DeliveryAddress) ? "Chưa có địa chỉ chi tiết" : $"{Model.DeliveryAddress}, {Model.DeliveryProvince}")</span>
+                        </p>
+
+
+                    </div>
+                </div>
+
+                @if (Model.Status == SV22T1020775.Models.Sales.OrderStatusEnum.New || Model.Status == SV22T1020775.Models.Sales.OrderStatusEnum.Accepted)
+                {
+                    <div class="mt-6 p-4 bg-primary/10 border-l-4 border-primary text-primary rounded-r-xl text-sm font-medium flex items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined mt-0.5">info</span>
+                            <div>
+                                Đơn hàng đang được xem xét. Quý khách có thể yêu cầu hủy nếu thay đổi quyết định.
+                            </div>
+                        </div>
+                        <form action="/Order/CancelOrder/@Model.OrderID" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này không? Quá trình này không thể đảo ngược!');" class="flex-shrink-0">
+                            <button type="submit" class="bg-primary text-white text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg hover:bg-error transition-colors flex items-center gap-2">
+                                <span class="material-symbols-outlined text-sm">cancel</span> Hủy đơn
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+
+            <!-- Right: Order Items List -->
+            <div class="w-full lg:w-2/3">
+                <div class="bg-white rounded-3xl p-6 md:p-10 shadow-[0_12px_32px_rgba(25,28,30,0.06)] border border-outline-variant/10">
+                    <h2 class="text-2xl font-headline font-extrabold text-primary mb-8 pb-4 border-b border-outline-variant/10 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-secondary">shopping_bag</span>
+                        Danh mục lựa chọn
+                    </h2>
+
+                    <div class="space-y-6">
+                        @if (details != null && details.Count > 0)
+                        {
+                            foreach (var item in details)
+                            {
+                                <div class="group flex flex-col sm:flex-row items-center gap-4 sm:gap-6 p-4 md:p-6 bg-surface-container-lowest border border-outline-variant/20 rounded-2xl hover:shadow-lg hover:border-transparent transition-all duration-300">
+                                    <div class="w-full sm:w-24 h-40 sm:h-24 flex-shrink-0 bg-surface-container-low rounded-xl overflow-hidden relative">
+                                        <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                             src="@(string.IsNullOrEmpty(item.Photo) ? "/images/products/nophoto.png" : $"/images/products/{item.Photo}")" 
+                                             onerror="this.onerror=null;this.src='/images/products/no-image.png';"
+                                             alt="@item.ProductName" />
+                                    </div>
+                                    <div class="flex-1 w-full text-center sm:text-left">
+                                        <h3 class="font-bold text-on-surface-variant group-hover:text-primary transition-colors line-clamp-2 mb-1">
+                                            @item.ProductName
+                                        </h3>
+                                        <p class="text-[10px] font-bold uppercase tracking-widest text-outline">Đơn vị: @item.Unit</p>
+                                    </div>
+                                    
+                                    <div class="w-full sm:w-auto flex justify-between sm:justify-end items-center gap-4 sm:gap-6 mt-4 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-none border-outline-variant/10">
+                                        <div class="text-center sm:text-right">
+                                            <span class="block text-[10px] font-bold text-outline uppercase tracking-widest mb-1">Quy cách</span>
+                                            <span class="font-bold text-on-surface"><span class="text-primary text-lg">@item.Quantity</span> <span class="text-[10px] mx-1">×</span> @item.SalePrice.ToString("N0") <span class="text-[10px] align-top text-outline">đ</span></span>
+                                        </div>
+                                        <div class="text-right pl-4 sm:pl-6 border-l border-outline-variant/20">
+                                            <span class="block text-[10px] font-bold text-outline uppercase tracking-widest mb-1">Thành tiền</span>
+                                            <span class="font-black text-secondary text-lg lg:text-xl">@item.TotalPrice.ToString("N0") <span class="text-[10px] align-top text-outline">đ</span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <div class="mt-10 pt-8 border-t border-outline-variant/10 flex flex-col items-end gap-3 max-w-sm ml-auto">
+                        <div class="w-full flex justify-between text-sm text-outline">
+                            <span>Chi phí gốc</span>
+                            <span class="font-bold text-on-surface">@total.ToString("N0") đ</span>
+                        </div>
+                        <div class="w-full flex justify-between text-sm text-outline">
+                            <span>Phí vận chuyển giao hàng</span>
+                            <span class="font-bold text-[#006e1c] bg-[#d1f7d1] px-2 py-0.5 rounded text-xs">Miễn phí</span>
+                        </div>
+                        <div class="w-full flex justify-between items-end pt-6 border-t border-outline-variant/10 mt-3">
+                            <span class="text-xs font-bold text-primary uppercase tracking-widest">Toàn Bộ Thanh Toán</span>
+                            <span class="text-3xl lg:text-4xl font-black text-secondary tracking-tighter">@total.ToString("N0") <span class="text-[14px] font-bold align-top border-l-2 border-secondary/30 pl-1 ml-1 text-outline">đ</span></span>
+                        </div>
+                        
+                        <a href="/Order" class="mt-8 text-center block w-full text-xs font-bold uppercase tracking-widest text-primary hover:text-secondary hover:underline transition-colors mt-6 pt-6 border-t border-outline-variant/10">
+                            Quay lại bảng Lịch sử Đơn hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

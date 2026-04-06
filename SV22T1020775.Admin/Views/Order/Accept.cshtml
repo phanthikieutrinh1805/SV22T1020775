@@ -1,0 +1,45 @@
+﻿@model SV22T1020775.Models.Sales.OrderViewInfo
+@{
+    Layout = null;
+}
+<div class="modal-header text-bg-info">
+    <strong class="modal-title">
+        Duyệt chấp nhận đơn hàng
+    </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+    <div class="mb-2"><strong>Mã đơn hàng:</strong> #@Model.OrderID</div>
+    <div class="mb-2"><strong>Khách hàng:</strong> @Model.CustomerName</div>
+    @if (ViewBag.CanAccept == true)
+    {
+        <div class="alert alert-info d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            Bạn có chắc chắn muốn duyệt đơn hàng này không?
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            Chỉ đơn hàng mới tạo mới được duyệt.
+        </div>
+    }
+</div>
+
+<div class="modal-footer">
+    @if (ViewBag.CanAccept == true)
+    {
+        <form method="post" action="~/Order/Accept/@ViewBag.OrderId">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check"></i> Duyệt đơn hàng
+            </button>
+        </form>
+    }
+    <button type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal">
+        Đóng
+    </button>
+</div>

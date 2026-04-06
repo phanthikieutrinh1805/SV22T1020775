@@ -1,0 +1,143 @@
+@model SV22T1020775.Models.Common.PagedResult<SV22T1020775.Models.Sales.OrderViewInfo>
+@{
+    ViewBag.Title = "Lịch sử mua hàng";
+}
+
+<main class="pt-32 pb-20 px-4 md:px-8 max-w-7xl mx-auto min-h-screen">
+    <header class="mb-12">
+        <h1 class="text-4xl md:text-5xl font-headline font-extrabold text-primary tracking-tight mb-2">Hồ sơ cá nhân</h1>
+        <p class="text-on-surface-variant font-body leading-relaxed">Theo dõi và quản lý lịch sử mua sắm của bạn.</p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Sidebar Navigation (Matching Profile page) -->
+        <aside class="lg:col-span-3">
+            <div class="bg-surface-container-low p-2 rounded-xl sticky top-24">
+                <nav class="space-y-1">
+                    <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all group" href="/Account/Profile#personal">
+                        <span class="material-symbols-outlined text-lg group-hover:text-primary">account_circle</span>
+                        <span class="font-body text-sm">Thông tin cá nhân</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all group" href="/Account/Profile#security">
+                        <span class="material-symbols-outlined text-lg group-hover:text-primary">lock</span>
+                        <span class="font-body text-sm">Mật khẩu</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-surface-container-lowest text-primary font-semibold shadow-sm transition-all" href="/Order/Index">
+                        <span class="material-symbols-outlined text-lg">local_shipping</span>
+                        <span class="font-body text-sm">Lịch sử đơn hàng</span>
+                    </a>
+                    <a asp-controller="Account" asp-action="Logout"
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg text-error hover:bg-error-container/30 transition-all group mt-8">
+                        <span class="material-symbols-outlined text-lg">logout</span>
+                        <span class="font-body text-sm">Đăng xuất</span>
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content Canvas -->
+        <div class="lg:col-span-9">
+            <div class="bg-surface-container-lowest rounded-3xl p-6 md:p-10 shadow-[0_12px_32px_rgba(25,28,30,0.06)] border border-outline-variant/10">
+                <h2 class="text-2xl font-headline font-extrabold text-primary mb-8 pb-4 border-b border-outline-variant/10 flex items-center gap-3">
+                    <span class="material-symbols-outlined text-secondary">inventory_2</span>
+                    Danh sách đơn hàng
+                </h2>
+
+                @if (Model.DataItems != null && Model.DataItems.Count > 0)
+                {
+                    <div class="space-y-6">
+                        @foreach (var order in Model.DataItems)
+                        {
+                            <div class="group border border-outline-variant/20 rounded-2xl p-6 hover:shadow-xl hover:border-transparent transition-all duration-300 bg-white flex flex-col md:flex-row md:items-center gap-6 relative overflow-hidden">
+                                
+                                <div class="bg-surface-container-high rounded-xl p-4 text-center md:w-32 flex-shrink-0 relative z-10">
+                                    <span class="text-[10px] font-bold text-outline uppercase tracking-widest block mb-1">Mã hệ thống</span>
+                                    <span class="font-headline font-black text-primary text-xl">#@order.OrderID</span>
+                                </div>
+                                
+                                <div class="flex-1 space-y-2 relative z-10">
+                                    <div class="flex items-center gap-3">
+                                        <span class="material-symbols-outlined text-outline text-sm">calendar_today</span>
+                                        <span class="text-sm font-bold text-on-surface-variant">@order.OrderTime.ToString("dd/MM/yyyy HH:mm")</span>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="material-symbols-outlined text-outline text-sm">map</span>
+                                        <span class="text-sm text-outline truncate max-w-xs md:max-w-sm">
+                                            @(string.IsNullOrEmpty(order.DeliveryAddress) ? "Chưa cung cấp địa chỉ" : $"{order.DeliveryAddress}, {order.DeliveryProvince}")
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <div class="md:text-right flex-shrink-0 relative z-10">
+                                    <span class="text-[10px] font-bold text-outline uppercase tracking-widest block mb-1">Tổng chi tiêu</span>
+                                    <span class="font-headline font-black text-secondary text-lg">@order.TotalValue.ToString("N0") <span class="text-[10px] align-top text-outline">đ</span></span>
+                                </div>
+
+                                <div class="flex items-center justify-between md:flex-col md:justify-center gap-3 flex-shrink-0 relative z-10">
+                                    @switch (order.Status)
+                                    {
+                                        case SV22T1020775.Models.Sales.OrderStatusEnum.New:
+                                            <span class="inline-block bg-primary/10 text-primary px-4 py-2 rounded-full text-xs font-bold tracking-wider">Chờ Duyệt</span>
+                                            break;
+                                        case SV22T1020775.Models.Sales.OrderStatusEnum.Accepted:
+                                            <span class="inline-block bg-[#c0f1ff] text-[#003461] px-4 py-2 rounded-full text-xs font-bold tracking-wider border border-[#003461]/20">Đã Chấp Nhận</span>
+                                            break;
+                                        case SV22T1020775.Models.Sales.OrderStatusEnum.Shipping:
+                                            <span class="inline-block bg-[#ffebcc] text-[#9f4200] px-4 py-2 rounded-full text-xs font-bold tracking-wider border border-[#9f4200]/20">Đang Giao Hàng</span>
+                                            break;
+                                        case SV22T1020775.Models.Sales.OrderStatusEnum.Completed:
+                                            <span class="inline-block bg-[#d1f7d1] text-[#006e1c] px-4 py-2 rounded-full text-xs font-bold tracking-wider border border-[#006e1c]/20">Hoàn Tất</span>
+                                            break;
+                                        case SV22T1020775.Models.Sales.OrderStatusEnum.Cancelled:
+                                        case SV22T1020775.Models.Sales.OrderStatusEnum.Rejected:
+                                            <span class="inline-block bg-error-container text-on-error-container px-4 py-2 rounded-full text-xs font-bold tracking-wider">Đã Hủy</span>
+                                            break;
+                                        default:
+                                            <span class="inline-block bg-outline-variant/20 text-outline px-4 py-2 rounded-full text-xs font-bold tracking-wider">Lỗi Tracking</span>
+                                            break;
+                                    }
+                                </div>
+                                
+                                <div class="text-right flex-shrink-0 absolute right-6 md:relative md:right-0">
+                                    <a href="/Order/Details/@order.OrderID" class="inline-flex items-center justify-center w-12 h-12 bg-surface-container-low border border-outline-variant/20 rounded-full text-primary hover:bg-primary hover:text-white hover:border-transparent hover:scale-110 active:scale-95 transition-all shadow-sm">
+                                        <span class="material-symbols-outlined text-xl">arrow_forward</span>
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Pagination -->
+                    @if (Model.PageCount > 1)
+                    {
+                        <div class="mt-10 flex justify-center items-center gap-2 border-t border-outline-variant/10 pt-8">
+                            @for (int i = 1; i <= Model.PageCount; i++)
+                            {
+                                if (i == Model.Page)
+                                {
+                                    <span class="w-10 h-10 flex items-center justify-center rounded-full bg-primary text-white font-bold shadow-md shadow-primary/30 text-sm">@i</span>
+                                }
+                                else
+                                {
+                                    <a href="/Order?Page=@i" class="w-10 h-10 flex items-center justify-center rounded-full bg-surface-container-lowest border border-outline-variant/20 text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-colors font-medium text-sm">@i</a>
+                                }
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <!-- Empty State -->
+                    <div class="flex flex-col items-center justify-center py-24 bg-surface-container-lowest rounded-2xl border border-dashed border-outline-variant/30 text-center">
+                        <span class="material-symbols-outlined text-[80px] text-surface-container-highest mb-6">receipt_long</span>
+                        <h3 class="text-2xl font-extrabold text-primary font-headline mb-3 tracking-tight">Lịch sử trống</h3>
+                        <p class="text-outline mb-8 max-w-sm leading-relaxed">Bộ sưu tập thời gian của bạn chưa có dấu ấn nào. Cùng khởi đầu bằng cách lựa chọn những thiết kế xứng tầm.</p>
+                        <a href="/Product" class="bg-primary text-white font-bold px-8 py-4 rounded-full hover:bg-primary-container transition-all shadow-xl shadow-primary/20 active:scale-95 uppercase tracking-[0.2em] text-xs">
+                            MUA SẮM THÊM
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</main>

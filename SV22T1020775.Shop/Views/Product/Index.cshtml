@@ -1,0 +1,114 @@
+@model SV22T1020775.Models.Common.PagedResult<SV22T1020775.Models.Catalog.Product>
+@{
+    ViewData["Title"] = "Danh sách sản phẩm";
+    ViewData["Description"] = "Khám phá bộ sưu tập nội thất cao cấp được tuyển chọn bởi các kiến trúc sư hàng đầu.";
+    var categories = ViewBag.Categories as List<SV22T1020775.Models.Catalog.Category> ?? new List<SV22T1020775.Models.Catalog.Category>();
+}
+
+<main class="pt-24 min-h-screen flex flex-col md:flex-row max-w-[1440px] mx-auto px-8 gap-12 bg-surface">
+
+    <!-- Sidebar Filters -->
+    <aside class="w-full md:w-64 flex-shrink-0 py-8 space-y-12">
+        <form id="filterForm" action="/Product" method="get">
+            <!-- Category -->
+            <div class="mb-10">
+                <h3 class="text-sm font-bold uppercase tracking-widest text-outline mb-6">Danh mục</h3>
+                <ul class="space-y-3">
+                    <li>
+                        <a href="javascript:;" onclick="filterByCategory(0, this)" data-id="0" 
+                           class="category-link text-on-surface hover:text-secondary transition-colors block py-1 @(ViewBag.CategoryID == 0 ? "font-bold text-primary" : "")">
+                            Tất cả sản phẩm
+                        </a>
+                    </li>
+                    @foreach (var cat in categories)
+                    {
+                        <li>
+                            <a href="javascript:;" onclick="filterByCategory(@cat.CategoryID, this)" data-id="@cat.CategoryID"
+                               class="category-link text-on-surface hover:text-secondary transition-colors block py-1 @(ViewBag.CategoryID == cat.CategoryID ? "font-bold text-primary" : "")">
+                                @cat.CategoryName
+                            </a>
+                        </li>
+                    }
+                </ul>
+                <input type="hidden" name="CategoryID" value="@ViewBag.CategoryID" />
+            </div>
+
+            <!-- Price Range -->
+            <div class="mb-10">
+                <h3 class="text-sm font-bold uppercase tracking-widest text-outline mb-6">Khoảng giá</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2">
+                        <input name="MinPrice" value="@ViewBag.MinPrice" class="w-full bg-surface-container-highest border-none rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary" placeholder="Từ" type="number" />
+                        <span class="text-outline">—</span>
+                        <input name="MaxPrice" value="@ViewBag.MaxPrice" class="w-full bg-surface-container-highest border-none rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary" placeholder="Đến" type="number" />
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-primary text-white font-bold py-3 rounded-xl hover:bg-primary-container transition-all shadow-lg shadow-primary/10">
+                ÁP DỤNG BỘ LỌC
+            </button>
+        </form>
+    </aside>
+
+    <!-- Main Content -->
+    <section class="flex-1 py-8" id="productContainer">
+        <partial name="_ProductList" model="Model" />
+    </section>
+</main>
+
+@section Scripts {
+    <script>
+        function doSearch(page) {
+            var searchData = $("#filterForm").serializeArray();
+            searchData.push({ name: "Page", value: page });
+            
+            $.ajax({
+                url: "/Product/Search",
+                type: "GET",
+                data: searchData,
+                success: function (data) {
+                    $("#productContainer").html(data);
+                },
+                error: function () {
+                    alert("Có lỗi xảy ra khi tìm kiếm sản phẩm.");
+                }
+            });
+        }
+
+        function filterByCategory(categoryId, element) {
+            // Update hidden input
+            $("input[name='CategoryID']").val(categoryId);
+            
+            // Update active state in sidebar
+            $(".category-link").removeClass("font-bold text-primary");
+            $(element).addClass("font-bold text-primary");
+            
+            // Perform search
+            doSearch(1);
+        }
+
+        function resetFilters() {
+            $("#filterForm")[0].reset();
+            $("input[name='CategoryID']").val(0);
+            $(".category-link").removeClass("font-bold text-primary");
+            $(".category-link[data-id='0']").addClass("font-bold text-primary");
+            doSearch(1);
+        }
+
+        let searchTimeout = null;
+        function doSearchDebounced(page) {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(function () {
+                doSearch(page);
+            }, 500); // Wait 500ms after user stops typing
+        }
+
+        $(document).ready(function () {
+            $("#filterForm").on("submit", function (e) {
+                e.preventDefault();
+                doSearch(1);
+            });
+        });
+    </script>
+}

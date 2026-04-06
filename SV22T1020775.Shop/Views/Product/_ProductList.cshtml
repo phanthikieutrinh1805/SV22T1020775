@@ -1,0 +1,103 @@
+@model SV22T1020775.Models.Common.PagedResult<SV22T1020775.Models.Catalog.Product>
+@{
+    Layout = null;
+}
+
+<div class="flex flex-col md:flex-row justify-between items-baseline mb-12 gap-6">
+    <div>
+        <h1 class="text-4xl font-extrabold tracking-tighter text-primary font-headline">Bộ sưu tập</h1>
+        <p class="text-sm text-outline mt-2">Tìm thấy @Model.RowCount sản phẩm</p>
+    </div>
+    
+    <div class="flex items-center gap-4 w-full md:w-auto">
+        <!-- Search -->
+        <div class="relative flex-1 md:w-72">
+            <input form="filterForm" name="SearchValue" value="@ViewBag.SearchValue"
+                   class="w-full bg-surface-container-highest border-none rounded-full px-6 py-3 pl-12 text-sm focus:ring-2 focus:ring-primary"
+                   placeholder="Tìm kiếm sản phẩm..." type="text" oninput="doSearchDebounced(1)" />
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
+        </div>
+    </div>
+</div>
+
+@if (Model.DataItems.Count > 0)
+{
+    <!-- Product Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        @foreach (var p in Model.DataItems)
+        {
+            <div class="group flex flex-col bg-white rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-500 border border-transparent hover:border-outline-variant/20">
+                <a href="/Product/Details/@p.ProductID" class="block relative w-full h-64 overflow-hidden bg-surface-container-low">
+                    <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                         src="@(string.IsNullOrEmpty(p.Photo) || p.Photo == "macam.png" ? "/images/products/nophoto.png" : $"/images/products/{p.Photo}")"
+                         onerror="this.onerror=null;this.src='/images/products/nophoto.png';"
+                         alt="@p.ProductName" />
+                    
+                    <form action="/Cart/Add" method="post" class="absolute bottom-4 right-4 translate-y-4 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 z-10">
+                        <input type="hidden" name="id" value="@p.ProductID" />
+                        <input type="hidden" name="quantity" value="1" />
+                        <button type="submit" class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-all" title="Thêm vào giỏ">
+                            <span class="material-symbols-outlined text-base">add_shopping_cart</span>
+                        </button>
+                    </form>
+                </a>
+                
+                <a href="/Product/Details/@p.ProductID" class="block p-5 flex-1 flex flex-col justify-between">
+                    <div class="space-y-2 mb-4">
+                        <h2 class="text-sm font-extrabold tracking-tight text-on-surface-variant leading-tight line-clamp-2 group-hover:text-primary transition-colors">@p.ProductName</h2>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-outline">@p.Unit @(string.IsNullOrEmpty(p.SupplierName) ? "" : $"• {p.SupplierName}")</p>
+                    </div>
+                    <p class="text-base font-black text-secondary">@p.Price.ToString("N0") <span class="text-[10px] font-bold align-top">đ</span></p>
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- Pagination -->
+    @if (Model.PageCount > 1)
+    {
+        <div class="mt-24 flex flex-wrap justify-center items-center gap-2 md:gap-3">
+            @if (Model.Page > 1)
+            {
+                <a href="javascript:doSearch(@(Model.Page - 1))" 
+                   class="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full border border-outline-variant/20 text-primary hover:bg-surface-container-high transition-colors">
+                    <span class="material-symbols-outlined">chevron_left</span>
+                </a>
+            }
+
+            @for (int i = 1; i <= Model.PageCount; i++)
+            {
+                if (i == Model.Page)
+                {
+                    <span class="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full bg-primary text-white font-bold shadow-lg shadow-primary/20">@i</span>
+                }
+                else if (i <= 2 || i >= Model.PageCount - 1 || (i >= Model.Page - 2 && i <= Model.Page + 2))
+                {
+                    <a href="javascript:doSearch(@i)" 
+                       class="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high transition-colors">@i</a>
+                }
+                else if (i == 3 && Model.Page > 5 || i == Model.PageCount - 2 && Model.Page < Model.PageCount - 4)
+                {
+                    <span class="w-8 flex justify-center text-outline tracking-widest pointer-events-none">...</span>
+                }
+            }
+
+            @if (Model.Page < Model.PageCount)
+            {
+                <a href="javascript:doSearch(@(Model.Page + 1))" 
+                   class="w-11 h-11 flex items-center justify-center rounded-full border border-outline-variant/20 text-primary hover:bg-surface-container-high transition-colors">
+                    <span class="material-symbols-outlined">chevron_right</span>
+                </a>
+            }
+        </div>
+    }
+}
+else
+{
+    <div class="text-center py-32 bg-surface-container-low rounded-3xl">
+        <span class="material-symbols-outlined text-6xl text-outline-variant mb-4">search_off</span>
+        <p class="text-xl font-bold text-primary">Không tìm thấy sản phẩm nào</p>
+        <p class="text-sm text-outline mt-2">Hãy thử thay đổi bộ lọc hoặc từ khóa tìm kiếm của bạn.</p>
+        <a href="javascript:resetFilters()" class="inline-block mt-8 text-primary font-bold hover:underline">Xóa tất cả bộ lọc</a>
+    </div>
+}

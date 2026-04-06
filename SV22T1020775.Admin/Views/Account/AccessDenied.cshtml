@@ -1,0 +1,52 @@
+@{
+    ViewBag.Title = "Từ chối truy cập";
+}
+
+<div class="container-fluid pt-4 text-center">
+    <div class="error-container py-5">
+        <div class="mb-4">
+            <i class="fas fa-exclamation-circle text-danger" style="font-size: 80px;"></i>
+        </div>
+        <h1 class="display-4 font-weight-bold text-dark">403 - Từ chối truy cập</h1>
+        <p class="lead text-muted mb-4">
+            Bạn không có quyền truy cập vào chức năng này. Vui lòng liên hệ quản trị viên để biết thêm chi tiết.
+        </p>
+        <div class="mt-5">
+            <a href="~/" class="btn btn-primary btn-lg px-5 shadow-sm">
+                <i class="fas fa-home mr-2"></i> Quay lại Trang chủ
+            </a>
+            <a href="~/Account/Login" class="btn btn-outline-secondary btn-lg px-5 ml-3 shadow-sm">
+                <i class="fas fa-sign-in-alt mr-2"></i> Đăng nhập bằng tài khoản khác
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .error-container {
+        max-width: 700px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        padding: 60px 40px;
+    }
+    h1 {
+        color: #333;
+        margin-bottom: 20px;
+    }
+    .text-muted {
+        font-size: 1.1rem;
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+        border: none;
+    }
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #224abe 0%, #193b9a 100%);
+        transform: translateY(-2px);
+    }
+    .btn-outline-secondary:hover {
+        transform: translateY(-2px);
+    }
+</style>

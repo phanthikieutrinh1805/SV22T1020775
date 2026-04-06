@@ -1,0 +1,55 @@
+﻿@model SV22T1020775.Models.Sales.OrderViewInfo
+@using SV22T1020775.Models.Partner
+@{
+    Layout = null;
+    var shippers = ViewBag.Shippers as IEnumerable<Shipper> ?? Enumerable.Empty<Shipper>();
+}
+<div class="modal-header text-bg-info">
+    <strong class="modal-title">
+        Chọn người giao hàng
+    </strong>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+    <div class="mb-2"><strong>Mã đơn hàng:</strong> #@Model.OrderID</div>
+    <div class="mb-3"><strong>Khách hàng:</strong> @Model.CustomerName</div>
+    @if (ViewBag.CanShip == true)
+    {
+        <form method="post" action="~/Order/Shipping/@ViewBag.OrderId" id="formShippingOrder">
+            <div class="row">
+                <div class="col-12">
+                    <label class="form-label">Người giao hàng</label>
+                    <select class="form-select" name="shipperID" required>
+                        <option value="0">-- Chọn người giao hàng ---</option>
+                        @foreach (var item in shippers)
+                        {
+                            <option value="@item.ShipperID">@item.ShipperName (@item.Phone)</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </form>
+    }
+    else
+    {
+        <div class="alert alert-warning d-flex align-items-center mb-0">
+            <i class="bi bi-info-circle me-2"></i>
+            Chỉ đơn hàng đã được duyệt mới có thể giao cho shipper.
+        </div>
+    }
+</div>
+
+<div class="modal-footer">
+    @if (ViewBag.CanShip == true)
+    {
+        <button type="submit" class="btn btn-primary" form="formShippingOrder">
+            <i class="bi bi-bicycle"></i> Ghi nhận chuyển hàng
+        </button>
+    }
+    <button type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal">
+        Đóng
+    </button>
+</div>

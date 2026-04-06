@@ -1,0 +1,99 @@
+@model SV22T1020775.Models.Common.PagedResult<SV22T1020775.Models.Sales.OrderViewInfo>
+@{
+    Layout = null;
+}
+<div class="mb-2 text-muted">
+    Danh sách này có <strong>@Model.RowCount</strong> đơn hàng (Trang @Model.Page)
+</div>
+
+<div class="card">
+    <div class="card-body p-1">
+        <table class="table table-bordered table-hover mb-0 align-middle">
+            <thead class="table-secondary">
+                <tr>
+                    <th class="text-center" style="width:50px">STT</th>
+                    <th>Ngày đặt hàng</th>
+                    <th>Tên khách hàng</th>
+                    <th>Điện thoại</th>
+                    <th>Ngày duyệt</th>
+                    <th>Nhân viên xử lý</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th class="text-center" style="width:140px;">Trạng thái</th>
+                    <th class="text-center" style="width:40px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.RowCount == 0)
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted">Không tìm thấy đơn hàng phù hợp</td>
+                    </tr>
+                }
+                else
+                {
+                    int stt = (Model.Page - 1) * Model.PageSize;
+                    @foreach (var item in Model.DataItems)
+                    {
+                    <tr>
+                        <td class="text-center">@(++stt)</td>
+                        <td>@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@item.CustomerName</td>
+                        <td>@item.CustomerPhone</td>
+                        <td>@(item.AcceptTime?.ToString("dd/MM/yyyy HH:mm") ?? "-")</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.EmployeeName) ? "-" : item.EmployeeName)</td>
+                        <td class="text-end">@item.TotalValue.ToString("N0")</td>
+                        <td class="text-center">
+                            @{
+                                var badgeClass = item.Status switch
+                                {
+                                    SV22T1020775.Models.Sales.OrderStatusEnum.New => "bg-warning text-dark",
+                                    SV22T1020775.Models.Sales.OrderStatusEnum.Accepted => "bg-info text-dark",
+                                    SV22T1020775.Models.Sales.OrderStatusEnum.Shipping => "bg-primary",
+                                    SV22T1020775.Models.Sales.OrderStatusEnum.Completed => "bg-success",
+                                    SV22T1020775.Models.Sales.OrderStatusEnum.Cancelled => "bg-secondary",
+                                    _ => "bg-danger"
+                                };
+                            }
+                            <span class="badge @badgeClass">@item.Status.GetDescription()</span>
+                        </td>
+                        <td class="text-center text-nowrap">
+                            <a href="~/Order/Detail/@item.OrderID" class="btn btn-sm btn-primary">
+                                <i class="bi bi-receipt"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer">
+        <ul class="pagination justify-content-center mb-0">
+            @foreach (var p in Model.GetDisplayPages())
+            {
+                if (p.IsCurrent)
+                {
+                <li class="page-item active">
+                    <span class="page-link">@p.Page</span>
+                </li>
+                }
+                else if (p.IsEllipsis)
+                {
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                }
+                else
+                {
+                <li class="page-item">
+                    <a class="page-link" href="javascript:;"
+                       onclick="paginationSearch(event, document.getElementById('formSearch'), @p.Page)">
+                        @p.Page
+                    </a>
+                </li>
+                }
+            }
+        </ul>
+    </div>
+</div>

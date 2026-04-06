@@ -1,0 +1,198 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<main class="min-h-screen pt-24 pb-12 flex items-center justify-center px-4">
+    <div class="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-0 overflow-hidden bg-surface-container-lowest rounded-xl shadow-[0_12px_32px_rgba(25,28,30,0.06)]">
+
+        <!-- Left Side: Editorial Content -->
+        <div class="hidden md:flex flex-col justify-end p-16 relative min-h-[600px] bg-primary">
+            <div class="absolute inset-0 z-0 opacity-40">
+                <img alt="Modern minimalist architectural interior"
+                     class="w-full h-full object-cover"
+                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuDV0aB1wJyuFm7891bhljjBFB4Z1TLt3GJWP9gycbDqvh-CfLbPBnoUvhUwgvkjj9f1EqM7EzMNP2QpLcm07wYvsb-SFyOXqgjyPbnihux90Bp_hftVvO-ceJ3mGwRyzyeA6b2J-CePm8q_Zt0ZSY-2n-HeMV6JTYzwDJpvULiSy3QdCmFOCRowJt21WFt-h3kj70xuxTRCQW6URcMIEdQ1mDrskL3nw24zIivk6sWD7CdmjNe8zJRZz_znVpyx52Ln5OmqAHHbPXk" />
+                <div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/40 to-transparent"></div>
+            </div>
+            <div class="relative z-10">
+                <h1 class="font-headline text-5xl font-extrabold text-on-primary tracking-tighter mb-6 leading-tight">
+                    Kiến tạo không gian của bạn.
+                </h1>
+                <p class="font-body text-lg text-on-primary/80 max-w-md leading-relaxed">
+                    Tham gia cộng đồng những nhà giám tuyển kiến trúc và khám phá các bộ sưu tập nội thất cao cấp mang đậm tính nghệ thuật.
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Side: Auth Forms -->
+        <div class="p-8 md:p-16 flex flex-col justify-center bg-white">
+            <div class="mb-10 text-center md:text-left">
+                <h2 class="font-headline text-3xl font-bold text-primary tracking-tight mb-2">Đăng ký &amp; Đăng nhập</h2>
+                <p class="text-on-surface-variant text-sm">Chào mừng bạn quay trở lại với không gian sáng tạo.</p>
+            </div>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="mb-6 p-4 bg-primary text-on-primary rounded-lg text-sm font-medium shadow-md">
+                    <p>@TempData["SuccessMessage"]</p>
+                </div>
+            }
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="mb-8 p-4 bg-error-container text-on-error-container rounded-2xl border border-error/20 flex items-start gap-3 shadow-sm border-l-4 border-l-error">
+                    <span class="material-symbols-outlined text-error pt-0.5">error</span>
+                    <div asp-validation-summary="All" class="text-sm font-medium validation-list-clean"></div>
+                </div>
+            }
+
+            <style>
+                .validation-list-clean ul {
+                    list-style: none;
+                    padding-left: 0;
+                    margin: 0;
+                }
+                .validation-list-clean li {
+                    margin-bottom: 4px;
+                }
+                .validation-list-clean li:last-child {
+                    margin-bottom: 0;
+                }
+            </style>
+
+            <!-- Tabs -->
+            <div class="mb-8">
+                <div class="flex gap-8 border-b border-surface-container-highest" id="auth-tabs">
+                    <button onclick="switchTab('login')" id="tab-login"
+                            class="pb-4 text-primary font-bold border-b-2 border-primary transition-all">Đăng nhập</button>
+                    <button onclick="switchTab('register')" id="tab-register"
+                            class="pb-4 text-on-surface-variant font-medium hover:text-primary transition-all">Đăng ký</button>
+                </div>
+            </div>
+
+            <!-- Login Form -->
+            <div id="form-login">
+                <form method="post" asp-controller="Account" asp-action="Login" class="space-y-6">
+                    @Html.AntiForgeryToken()
+                    <div>
+                        <label class="block font-headline text-sm font-bold text-primary mb-2">Email</label>
+                        <div class="relative">
+                            <input name="userName" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-on-surface focus:ring-0 focus:border-none focus:bg-surface-container-high transition-colors"
+                                   placeholder="name@example.com" type="email" id="login-username" />
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <label class="block font-headline text-sm font-bold text-primary">Mật khẩu</label>
+                            <a class="text-xs text-secondary font-medium hover:underline" href="#">Quên mật khẩu?</a>
+                        </div>
+                        <input name="password" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-on-surface focus:ring-0 transition-colors"
+                               placeholder="••••••••" type="password" id="login-password" />
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input class="w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary" id="remember" name="remember" type="checkbox" />
+                        <label class="text-sm text-on-surface-variant" for="remember">Ghi nhớ đăng nhập</label>
+                    </div>
+                    <button class="w-full py-4 primary-gradient text-on-primary font-bold rounded-xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all duration-300" type="submit">
+                        Đăng nhập vào hệ thống
+                    </button>
+                </form>
+
+                <!-- Social login removed for cleaner UI -->
+            </div>
+
+            <!-- Register Form -->
+            <div id="form-register" class="hidden">
+                <form method="post" asp-controller="Account" asp-action="Register" class="space-y-6">
+                    @Html.AntiForgeryToken()
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-headline text-sm font-bold text-primary mb-2">Họ và Tên</label>
+                            <input name="CustomerName" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-on-surface focus:ring-0 transition-colors"
+                                   placeholder="Nguyễn Văn An" type="text" required />
+                        </div>
+                        <div>
+                            <label class="block font-headline text-sm font-bold text-primary mb-2">Tên giao dịch</label>
+                            <input name="ContactName" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-on-surface focus:ring-0 transition-colors"
+                                   placeholder="An" type="text" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-headline text-sm font-bold text-primary mb-2">Email</label>
+                            <input name="Email" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-on-surface focus:ring-0 transition-colors"
+                                   placeholder="name@example.com" type="email" required />
+                        </div>
+                        <div>
+                            <label class="block font-headline text-sm font-bold text-primary mb-2">Số điện thoại</label>
+                            <input name="Phone" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-on-surface focus:ring-0 transition-colors"
+                                   placeholder="0901234567" type="tel" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-headline text-sm font-bold text-primary mb-2">Tỉnh / Thành phố</label>
+                        <div class="relative">
+                            <select name="Province" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-on-surface focus:ring-0 transition-all font-body appearance-none" required>
+                                <option value="">-- Chọn Tỉnh Thành --</option>
+                                @foreach (var province in await SV22T1020775.BusinessLayers.DictionaryDataService.ListProvincesAsync())
+                                {
+                                    <option value="@province.ProvinceName">@province.ProvinceName</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-headline text-sm font-bold text-primary mb-2">Địa chỉ chi tiết</label>
+                            <input name="Address" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-on-surface focus:ring-0 transition-colors"
+                                   placeholder="Số nhà, đường, phường, xã..." type="text" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-headline text-sm font-bold text-primary mb-2">Mật khẩu</label>
+                            <input name="Password" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-on-surface focus:ring-0 transition-colors"
+                                   placeholder="••••••••" type="password" required />
+                        </div>
+                        <div>
+                            <label class="block font-headline text-sm font-bold text-primary mb-2">Xác nhận MK</label>
+                            <input name="confirmPassword" class="w-full bg-surface-container-highest border-none rounded-lg px-4 py-3 text-on-surface focus:ring-0 transition-colors"
+                                   placeholder="••••••••" type="password" required />
+                        </div>
+                    </div>
+                    <button class="w-full py-4 primary-gradient text-on-primary font-bold rounded-xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all duration-300" type="submit">
+                        Tạo tài khoản
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+<script>
+    function switchTab(tab) {
+        const loginForm = document.getElementById('form-login');
+        const registerForm = document.getElementById('form-register');
+        const tabLogin = document.getElementById('tab-login');
+        const tabRegister = document.getElementById('tab-register');
+
+        if (tab === 'login') {
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+            tabLogin.className = 'pb-4 text-primary font-bold border-b-2 border-primary transition-all';
+            tabRegister.className = 'pb-4 text-on-surface-variant font-medium hover:text-primary transition-all';
+        } else {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            tabLogin.className = 'pb-4 text-on-surface-variant font-medium hover:text-primary transition-all';
+            tabRegister.className = 'pb-4 text-primary font-bold border-b-2 border-primary transition-all';
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const activeTab = '@ViewBag.ActiveTab';
+        if (activeTab === 'register') {
+            switchTab('register');
+        }
+    });
+</script>
+}
